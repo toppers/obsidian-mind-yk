@@ -319,7 +319,7 @@ export function cppFallback(
 1. **プロセス境界（.dependency-cruiser.cjs）**:
    - renderer から `dialog`、`child_process`、`fs` 等の Node/Electron API を直接参照せず、すべて `TecscdeApi`（IPC）を経由します。
 2. **ログの1行1件原則（監査#68）**:
-   - `fullPath` や `failureDetail` を含む診断メッセージに改行が含まれる場合でも、`formatDiagnostic`（`escapeSingleLine`）によって可逆エスケープされ、`tecscde-log-*.txt` の物理行が分裂しないことを保証します。
+- `fullPath` や `failureDetail` を含む診断メッセージに改行が含まれる場合でも、`formatDiagnostic`（`escapeSingleLine`）によって可逆エスケープされ、`tecscde-diagnosis-*.txt` または `tecscde-error-*.txt` の物理行が分裂しないことを保証します。
 3. **シェルインジェクション防止**:
    - 任意の入力文字列に対して `shell: true` を用いず、`splitCommand` でトークン化した引数配列を `execFile` に渡します。
 

@@ -1,6 +1,6 @@
 ---
 date: 2026-07-25
-description: "Gemini CLI の MCP 定義（~/.gemini/settings.json の mcpServers）と設定ファイル階層。agy は settings.json を参照せず ~/.gemini/config/mcp_config.json とされる（2026-11-23訂正、未検証）"
+description: "Gemini CLI の MCP 定義（~/.gemini/settings.json の mcpServers）と設定ファイル階層。agy は settings.json を参照せず ~/.gemini/config/mcp_config.json を使う（2026-11-23訂正、2026-11-25 実機確認済み）"
 tags:
   - reference
   - mcp
@@ -9,8 +9,8 @@ tags:
 
 Antigravity / Gemini 開発環境における **MCP（Model Context Protocol）クライアント** の定義と設定場所について説明します。
 
-> [!warning] 訂正（2026-11-23、未検証）
-> 以下の `~/.gemini/settings.json` は **gemini-cli** が参照する設定ファイルで、**agy（Antigravity CLI）は参照しません**。agy 側の MCP 設定は `~/.gemini/config/mcp_config.json` とされます（[[agy-設定ファイルの読み込み]]）。根拠は、agy を起動して中の Gemini に確認した回答です（実機での再現・公式ドキュメントとの照合はしていません）。下の本文のうち、`settings.json` を agy の設定として述べた箇所は、この訂正に従って読み替えてください。
+> [!warning] 訂正（2026-11-23、2026-11-25 実機確認済み）
+> 以下の `~/.gemini/settings.json` は **gemini-cli** が参照する設定ファイルで、**agy（Antigravity CLI）は参照しません**。agy 側の MCP 設定は `~/.gemini/config/mcp_config.json` です（[[agy-設定ファイルの読み込み]]）。当初は、agy を起動して中の Gemini に確認した回答（AI の回答）が根拠でしたが、2026-11-25 にユーザーが実機で確認しました。下の本文のうち、`settings.json` を agy の設定として述べた箇所は、この訂正に従って読み替えてください。
 
 ---
 
@@ -50,7 +50,7 @@ MCP サーバー（クライアントが接続・利用するツール群）の�
 Antigravity システムにおいては、**Antigravity 実行本体（CLI / IDE / エージェントランタイム）が MCP クライアントとして機能**します。
 
 1. **Antigravity CLI / IDE 起動時**:
-   設定ファイルの `mcpServers` を読み込みます（`~/.gemini/settings.json` は gemini-cli の場合。agy は `~/.gemini/config/mcp_config.json`、2026-11-23訂正・未検証）。
+   設定ファイルの `mcpServers` を読み込みます（`~/.gemini/settings.json` は gemini-cli の場合。agy は `~/.gemini/config/mcp_config.json`、2026-11-23訂正、2026-11-25 確認済み）。
 2. **MCP サーバーとのハンドシェイク**:
    定義されたコマンド（`npx` 等）を実行して MCP サーバーをローカルプロセスとして起動するか、指定の HTTP URL に接続します。
 3. **ツールの登録と利用**:
@@ -62,7 +62,7 @@ Antigravity システムにおいては、**Antigravity 実行本体（CLI / IDE
 
 | 設定対象         | ファイルパス                                    | 役割                            |
 | :----------- | :---------------------------------------- | :---------------------------- |
-| **全体/MCP設定（gemini-cli 用）** | `~/.gemini/settings.json`                 | `mcpServers` やフック（Hooks）などの定義。agy は参照しない（2026-11-23訂正・未検証） |
+| **全体/MCP設定（gemini-cli 用）** | `~/.gemini/settings.json`                 | `mcpServers` やフック（Hooks）などの定義。agy は参照しない（2026-11-23訂正、2026-11-25 確認済み） |
 | **CLI個別設定**  | `~/.gemini/antigravity-cli/settings.json` | 権限、モデル選択、ワークスペース設定など          |
 | **プロジェクト個別** | (各プロジェクトルート)/`.gemini/settings.json`      | プロジェクト固有の MCP サーバーや設定         |
 
@@ -79,4 +79,4 @@ Antigravity システムにおいては、**Antigravity 実行本体（CLI / IDE
 - [[MCP Server使用方法]] — Antigravity IDE 側（UI / `mcp_config.json`）からの設定手順
 - [[MCP-LIST]] — MCP サーバー候補一覧
 - [[Antigravity-CLI-skills]] — Antigravity CLI のスキル分類
-- [[agy-設定ファイルの読み込み]] — agy が起動時に読む設定・ルール・スキル・フックの一覧（未検証。agy の MCP は `~/.gemini/config/mcp_config.json`）
+- [[agy-設定ファイルの読み込み]] — agy が起動時に読む設定・ルール・スキル・フックの一覧（agy の MCP は `~/.gemini/config/mcp_config.json`）

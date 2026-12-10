@@ -12,3 +12,4 @@ https://github.com/raineorshine/npm-check-updates
 ## Related
 
 - [[AIコーディングツール・知識グラフ・コードベース分析・リポジトリ管理ツールのリファレンスリスト]]
+- [[npm install をJavaScriptから実行する方法]]

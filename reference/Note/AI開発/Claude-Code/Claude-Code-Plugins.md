@@ -1,6 +1,7 @@
 ---
 date: 2026-06-04
 description: "Claude Code のプラグイン/MCP接続状況ダンプと整理メモ。要対応(auth待ち・failed)のMCP、User/Project/claude.ai スコープ別の一覧、X印で不要候補をマーク"
+verbatim: true
 tags:
   - reference
   - claude-code
@@ -87,3 +88,5 @@ claudeai
 
 - [[MCP-LIST]]
 - [[Claude-Code-Skills]]
+- [[Claude Code - security-guidance プラグイン]] — 公式の security-guidance の説明（2026-12-06）
+- [[Claude Code - Claude Security プラグイン]] — 公式の Claude Security の説明（2026-12-06）

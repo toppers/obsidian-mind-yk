@@ -90,7 +90,7 @@ preload（`src/preload/index.mts`）が`window.tecscde`として公開するAPI�
 | `settings` | rendererが読むアプリケーション設定（`get`）と、設定ダイアログ・「情報」の入出力。`getToolSettings`・`updateToolSettings`・`chooseTecsgenPath`・`chooseCppPath`・`getAppInformation`と、CDLファイル一覧の対象ディレクトリ専用の`getCdlFilesRoot`・`setCdlFilesRoot`・`chooseCdlFilesRoot`（2026-11-17 に`preload/index.mts`へ合わせて更新） | 第3章3.2節、第9D章、第9E章 |
 | `window` | 未保存かどうかをmainへ知らせる（`setDirty`）。閉じる前の状態確認（mainからの要求`onRequestCloseState`・取り消し`onCancelCloseState`、rendererからの応答`replyCloseState`） | 第7章7.9節 |
 | `versions` | 読み取り専用の実行環境の版（Electron・Chrome・Node.js・`platform`）。本番の「情報」ダイアログは使わず、`settings.getAppInformation`の結果を使う（2.5節） | 2.5節 |
-| `log` | 診断パネルの内容を、起動ごとのログファイルへ追記する（`append`。mainの`LogService`、rendererの`DiagnosticsLogger`） | 外部仕様9.5節（2026-11-01 採用）。専用の設計節は無い（第9C章9C.5節が版の記録に使う）。9.5節の置き場所（`logsDirectory()`＝設定ファイルと同じフォルダの`logs/`）・書き込み失敗の警告（`LogService.append`が最初の失敗だけ`{ newFailure }`を返し、rendererの`createLogAppender`がストアへ`W-LOG-WRITE-FAILED`を入れる）・30個の保存期間（起動時の`pruneOldLogs`）は実装済み（2026-11-02、実装リポジトリPR #21、同日マージ`cdbb8c1`） |
+| `log` | 診断パネルの内容をコードで診断・エラーログへ振り分け、版や取り込み方式などの内部情報をデバッグログへ追記する（`append(lines, kind)`。mainの`LogService`、rendererの`DiagnosticsLogger`） | 外部仕様9.5節（2026-11-01 採用）。専用の設計節は無い（第9C章9C.5節が版の記録に使う）。9.5節の置き場所（`logsDirectory()`＝設定ファイルと同じフォルダの`logs/`。種類別に`diagnosis/`・`error/`・`debugs/`を使う）・書き込み失敗の警告（`LogService.append`が最初の失敗だけ`{ newFailure }`を返し、rendererの`createLogAppender`がストアへ`W-LOG-WRITE-FAILED`を入れる）・各種類の新しい30個を残す保存期間（起動時の`pruneOldLogs`）を適用する。従来の単一ログは2026-11-02に実装済み（実装リポジトリPR #21、同日マージ`cdbb8c1`） |
 | `onBootstrap`・`onRestoreFileBrowserRoot` | mainが起動時に一度だけ送る起動ドキュメントとファイルブラウザのルート（イベント） | 第7章7.4節・7.6.6節 |
 
 renderer側のゲートウェイクラス（`FileGateway`・`TecsgenGateway`・`ClipboardGateway`・`LogGateway`・`WindowGateway`・`SettingsGateway`、`src/renderer/gateways/`）は、上の各名前空間を**Promiseを返す通常のメソッド**として薄くラップするだけで、プロセス境界をこのクラスの内部に閉じ込める。メソッドの一覧は`TecscdeApi`と、各ゲートウェイのソースを参照する。
@@ -105,11 +105,11 @@ renderer側のゲートウェイクラス（`FileGateway`・`TecsgenGateway`・`
 
 - **情報源の一本化**: `scripts/build-renderer.mjs` の esbuild の `define` で、`package.json` の `version` とコミットの短縮ハッシュ（`git rev-parse --short HEAD`。取れなければ `unknown`）を、画面側のコードに埋め込む。`tool-info-types.ts` の手書きの定数 `TECSCDE_TS_VERSION` をやめ、埋め込まれた値を使う。vitest にも同じ `define` を渡す。main 側は `app.getVersion()`（= `package.json`）をそのまま使う。
 - **実行環境の版**: preload に、読み取り専用の `versions`（`process.versions` の Electron・Chromium・Node、`process.platform`）を追加する。preload から渡せるかは、`sandbox` の設定による（実装時に確認）。
-- **tecsgen の版**: 起動時の確認（第9C章）の結果のうち、確認できた版と、使われた起動コマンドを、`AppStore` に保持する（いまは診断ログの1行にしか使っていない）。
+- **tecsgen の版**: 起動時の確認（第9C章）の結果のうち、確認できた版と、使われた起動コマンドを、`AppStore` に保持する（版はデバッグログにも記録する）。
 - **実装での経路（2026-11-17、ソースに合わせて追記）**: 本番の「情報」ダイアログ（`InformationDialog`）は、版・commit・実行環境を、main が組み立てる `settings:getAppInformation`（`dist/build-info.json` と main の `process.versions`）から得る。上の `define` の値と preload の `versions` は、設定ゲートウェイが無いときに使う旧 `AboutDialogView` だけが使う。
 - **ダイアログ**: `<dialog>`。既存の `celltype-details.ts` と同じ作りにする。「コピー」は `ClipboardGateway` を使う。
-- **診断ログの先頭行**: `LogService` のコンストラクタに版（`app.getVersion()`）を渡し、先頭行に入れる。
-- **実装単位**: V1 一本化、V2 ダイアログとボタン、V3 診断ログの先頭行（コマンドライン `--version` は今回採らない。余裕があれば別に検討）。**V1〜V3 は 2026-11-01 に実装済み**（実装リポジトリ toppers/tecscde-dt-el の #16・#17・#18）。`TecsgenVersionResult.command` は省略可の項目、`LogService` のコンストラクタは `dirs, appVersion, now` の順で版は必須。進め方とテストは[[work/active/TECSCDE-DT外部仕様/TECSCDE-DT外部仕様 バージョン表示追加案|追加案]]。
+- **診断・エラーログの先頭行**: `LogService` のコンストラクタに版（`app.getVersion()`）を渡し、先頭行に入れる。
+- **実装単位**: V1 一本化、V2 ダイアログとボタン、V3 診断ログの先頭行（コマンドライン `--version` は今回採らない。余裕があれば別に検討）。**V1〜V3 は 2026-11-01 に実装済み**（実装リポジトリ toppers/tecscde-dt-el の #16・#17・#18）。`TecsgenVersionResult.command` は省略可の項目、3種類のログを扱う`LogService`には設定配下の`logs/`、アプリの版、起動時刻を渡す。進め方とテストは[[work/active/TECSCDE-DT外部仕様/TECSCDE-DT外部仕様 バージョン表示追加案|追加案]]。
 
 ## Related
 

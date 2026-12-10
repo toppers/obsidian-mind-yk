@@ -19,6 +19,7 @@ tags:
 - [[Claude-JSON形式でAIエージェントに変数を渡す]] — Claude CodeのスキルでJSONファイルを読み込み変数として扱えるかの回答 (2026-07-23)
 - [[Claude-skillからskillを呼び出す]] — スキルから別スキルを呼び出し、失敗時に以降を中断する方法の回答 (2026-07-23)
 - [[開発用スキル]] — 自作スキル一覧（引数付き）と外部の有用スキル一覧のメモ (2026-09-06)
+- [[Claude Skills Manager（claude-skill-deployer）]] — スキルを Claude Code・Cursor・Kiro・Copilot へ同期しコスト計測も行う VS Code 拡張の機能と使い方（未検証、2026-12-09）
 
 ## Related
 - [[Agent開発-index]]

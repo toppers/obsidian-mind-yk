@@ -36,7 +36,7 @@ Domain note of [[TECSCDE-DT-EL内部仕様 - 04B CDLパーサ設計]]（2026-11-
 | `W-JOIN-INDEX-INCONSISTENT` | 同じ呼び口の結合で、添字を書いた形と省いた形が混在 | `messages.ts`の`W_CODES`（外部仕様9.2。2026-11-17に表へ追加） |
 | `W-ARRAY-SIZE-UNRESOLVED` | 配列長を評価できない（整数の定数式のみ対応。配列として展開しない） | `document-builder.ts`。外部仕様9章の警告表には無い（三者相違一覧 9-8） |
 | `W-ACTIVE-TOP-OVERFLOW`、`W-ACTIVE-TOP-FAILED` | 「アクティブを最上段へ」で、置ききれず次の行へ送った／重ならずに置けず移動しなかった | `messages.ts`の`W_CODES`（外部仕様9.2、内部6C.4） |
-| `W-LOG-WRITE-FAILED` | 診断ログを作れない・追記できない | コードは`messages.ts`の`W_CODES`、生成は`app/log-warning.ts`の`logWriteFailedDiagnostic`の1か所（ストアへ入れる。診断ログへは書き戻さない。外部仕様9.5。V0.2.6 段4で、二重定義と使われない側を整理、2026-11-17。三者相違一覧 9-13） |
+| `W-LOG-WRITE-FAILED` | いずれかのログファイルを作れない・追記できない | コードは`messages.ts`の`W_CODES`、生成は`app/log-warning.ts`の`logWriteFailedDiagnostic`の1か所（ストアへ入れる。どのログへも書き戻さない。外部仕様9.5。V0.2.6 段4で、二重定義と使われない側を整理、2026-11-17。三者相違一覧 9-13） |
 | `E-SAVE-FAILED`、`E-OPEN-FAILED`、`E-ACTION-FAILED`、`W-SAVE-READONLY`、`W-OPTS-NO-CDL` | 保存・読み込み・操作の失敗、閲覧のみの主ファイルの保存拒否、opts に CDL が 0 件 | `messages.ts`の`E_CODES`・`W_CODES`、生成は`app/action-failure.ts`。ストアの`setTransientActionDiagnostics`で診断一覧へ入れる（外部仕様9.2。実装済み、V0.2.6 段4、2026-11-17、コミット `b9c15a9`、ブランチ `v0.2.6-stage4`・未マージ） |
 | `W-PLUGIN-UNSUPPORTED` | 内部処理の対象外のプラグインの`generate(...)`で、生成型を取り込まなかった | `messages.ts`の`W_CODES`（外部仕様8.5、内部9D.6） |
 | `W-PLUGIN-TYPE-LOAD` | Plugin生成型の取り込みの失敗 | `renderer/tecsgen/plugin-type-provider.ts`・`internal/processor.ts`・`internal/worker.ts`が作る（`app/file-actions.ts`だけではない。2026-11-17に修正。9D・[[work/active/TECSCDE-DT-EL内部仕様/TECSCDE-DT-EL内部仕様 - 09 tecsgen連携設計|9.7節]]） |

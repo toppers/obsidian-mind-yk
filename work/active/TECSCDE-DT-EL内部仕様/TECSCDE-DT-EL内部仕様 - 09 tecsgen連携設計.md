@@ -44,6 +44,8 @@ export interface TecsgenResult {
   stdout: string; stderr: string; exitCode: number | null;
   executableFound: boolean;               // ENOENT（見つからない）のときだけfalse
   launchFailure?: TecsgenLaunchFailure;   // 起動失敗のとき設定される
+  diagnosticCwd?: string;                // ソース解決に用いる実行時 cwd
+  diagnosticSources?: readonly TecsgenDiagnosticSource[];
 }
 
 class TecsgenRunner {
@@ -108,7 +110,7 @@ class TecsgenResultParser {
 }
 ```
 
-解析結果は第8章の`DiagnosticsCollector.report()`へ渡し、インポート診断と同じ一覧・ジャンプ機構で提示する。[[TECSCDE-DT-EL内部仕様 - 08B 診断位置へのソースジャンプ|8B]]に従い、実行時cwd・原位置の単位・解析時ソースを関連付ける（2026-11-08、監査#18の追加契約）。生成本文は一時ディレクトリ削除前に保持し、クリック時の再生成や消えた一時パスへの読込で代用しない。実装適合は未確認。
+解析結果は第8章の `DiagnosticsCollector` でインポート診断と同じ一覧に集約する。Generate と外部 Plugin 取り込みでは main が実行時 cwd を `diagnosticCwd` に記録し、診断の相対パスをそこで解決する。取得に成功した本文・表示名・取得時刻等を `diagnosticSources` に保持する。生成先にある診断対象は後片付け前に取得し、表示名を `plugin:` で始める。外部実行後に取得した本文は解析入力との一致未確認として扱う。座標種別を付ける条件と表示は [[TECSCDE-DT-EL内部仕様 - 08B 診断位置へのソースジャンプ|8B]] に従う。
 
 ### 9.5 実行の起点
 

@@ -31,7 +31,7 @@ src/   （2026-11-17、ソースに合わせて書き直した。以前の構成
     pdf-exporter.ts           PDF の生成（7F）
     app-settings.ts, tool-settings.ts, app-information.ts   設定と「情報」（9D・9E）
     tecsgen-runner.ts, tecsgen-invocation.ts, tecsgen-path-resolver.ts, tecsgen-command-copy.ts   I: tecsgen の起動と探索（9章・9D）
-    log-service.ts            診断ログ（外部仕様9.5）
+log-service.ts            診断・エラー・デバッグログ（外部仕様9.5）
   preload/
     index.mts                 contextBridge.exposeInMainWorld（2章2.4節）。clipboardもipcMain経由
   shared/                  ipc-types.ts（TecscdeApiの型）, file-kind.ts, path-under.ts（main・renderer共用）
@@ -91,7 +91,7 @@ src/   （2026-11-17、ソースに合わせて書き直した。以前の構成
 | tecsgen候補選択・確認 | ネイティブdialog、`TecsgenRunner` | 情報ダイアログ、`TecsgenGateway` | `settings:chooseTecsgenPath`、`tecsgen:checkPath` |
 | 保存後の版確認 | 現在の実行設定で版を取得 | 9Cの診断更新、revision照合 | 既存`tecsgen:version`を再利用 |
 | CDL一覧生成 | `CdlFileListService`案、fs | 情報ダイアログ、`FileGateway` | `file:planCdlFileLists`／`file:applyCdlFileLists`。計画・確認・変更前提の再検査は7Gを正とする |
-| 定義ファイル表示 | 既存のテキスト読込処理 | `DefinitionFileView`案 | 既存API再利用を優先 |
+| 定義ファイル・診断ソース表示 | `FileService.readTextForView` | `DefinitionFileView` | ディスク本文の読み取り専用表示 |
 | active・結合・リージョン表示 | なし | `AppStore`、`ViewState`、`DisplayFilters`、`SvgRenderer` | renderer内で完結 |
 | active最上段配置 | なし | 純粋な配置計算`prepareMoveActiveToTop(doc)`→`ActiveTopPlan`と編集`MoveActiveCellsToTopCommand(plan)`（6C.4、2026-11-08） | `History`で再生。入口はツールバーのボタン`moveActiveToTop`（`canMoveActiveToTop(doc)`で有効・無効を判定。6C.4） |
 | 仮想ファイル・プラグイン相当 | 設定`pluginTypeSource`は既存の設定API（`settings:getToolSettings`・`updateToolSettings`）で共用。IPCの新設なし | renderer内`PluginTypeProvider`の`InternalPluginTypeProvider`（Web Worker上の`InternalTecsgenProcessor`と`VirtualFileSystem`。9D.6、2026-11-08） | 併用方式（既定は外部）。対象は付表のプラグインのみ。自動の切り替えなし |
@@ -114,9 +114,9 @@ rendererの非同期採用は7I.7の`OpenReadGuard`（要求世代・文書世�
 
 ### 10.7 診断ソースジャンプの契約（2026-11-08、監査#18）
 
-[[TECSCDE-DT-EL内部仕様 - 08B 診断位置へのソースジャンプ|8B]]の`DiagnosticSourceRef`・`DiagnosticCoordinateKind`（案）を診断の補助情報とする。mainのtecsgen結果には実際の実行cwdと必要なソース本文を関連付け、生成一時ファイルは本文を結果へ保持してから削除する。rendererのRegistry・ナビゲータ・読み取り専用ビューはその値から移動先を決める。位置の原値と、表示座標への変換は分ける。
+[[TECSCDE-DT-EL内部仕様 - 08B 診断位置へのソースジャンプ|8B]]の`DiagnosticSourceRef`・`DiagnosticCoordinateKind`を診断の補助情報とする。mainのtecsgen結果には実際の実行cwdと必要なソース本文を関連付け、生成一時ファイルは本文を結果へ保持してから削除する。rendererのRegistry・ナビゲータ・読み取り専用ビューはその値から移動先を決める。位置の原値と、表示座標への変換は分ける。
 
-ディスク本文の取得には既存の副作用のないテキスト読込APIを優先する。必要なら`FileGateway.readTextForView(absolutePath)` → preloadの`file.readTextForView` → `file:readTextForView` → mainの`FileService`を追加し、成功時の本文・パス、失敗時の理由を判別できる結果型にする。図を開く・セッションを保存する処理は起動しない。解析時のスナップショット表示にはファイルI/Oを要求せず、UI側で保持した本文を使う。実装適合は未確認。
+ディスク本文は `FileGateway.readDefinitionFile(absolutePath)` → preload の `file.readDefinitionFile` → `file:readDefinitionFile` → `FileService.readTextForView` で取得する。成功時は `OpenFileEntry` のパスと本文を返し、失敗はビュー内で表示する。スナップショット表示は renderer が保持した本文を使用する。
 
 通常ファイルから取得した本文には取得時点と解析入力との一致確認有無も関連付ける。外部tecsgenの結果取得時にファイルを読めたことだけで、実行中に解析した版との一致を保証しない。未確認の場合は8Bの表示文言で区別する。
 
@@ -158,7 +158,7 @@ sharedの`ExportData = string | Uint8Array`を、`FileGateway.export`・preload�
 
 **main → renderer（`webContents.send`）**: `app:bootstrap`（起動ドキュメント、7.4節）、`app:fileBrowserRoot`（ファイルブラウザのルートの復元、7.6.6節）、`window:requestCloseState`・`window:cancelCloseState`（終了前の状態確認の要求と取り消し、7.9節）。
 
-**注意**: `file:readDefinitionFile`は、10.4節の「定義ファイル表示は既存APIの再利用を優先」に反して新設された（`file:openPath`の編集対象を返す薄い入口）。`file:confirmCdlFileLists`・`tecsgen:commandLine`・`settings:getAppInformation`・`log:append`のチャネル名は、この節が初出である。
+**注意**: `file:readDefinitionFile` は通常ファイルの読み取り専用テキスト読込を行う。`file:confirmCdlFileLists`・`tecsgen:commandLine`・`settings:getAppInformation`・`log:append`のチャネル名は、この節が初出である。
 
 ## Related
 

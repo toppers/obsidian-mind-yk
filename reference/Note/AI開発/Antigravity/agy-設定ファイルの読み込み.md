@@ -12,7 +12,7 @@ tags:
 > [!warning] 未検証（unverified）
 > 本文は、他のAI（出典未記録）が答えた説明の貼り付けで、実機・公式ドキュメントでの確認はしていません（2026-11-23 時点）。使う前に実機で確認します。
 >
-> MCP の設定場所は、既存の [[agy-mcp定義]]（`~/.gemini/settings.json`）と食い違っていましたが、agy を起動して中の Gemini に確認したところ、`~/.gemini/settings.json` は gemini-cli が参照する設定ファイルで、agy は参照しないとのことでした（2026-11-23、ユーザー確認。この回答自体も AI のもので、未検証）。本ノートの記載（`~/.gemini/config/mcp_config.json`）と整合するため、[[agy-mcp定義]] 側を訂正済みです。
+> MCP の設定場所は、既存の [[agy-mcp定義]]（`~/.gemini/settings.json`）と食い違っていましたが、agy を起動して中の Gemini に確認したところ、`~/.gemini/settings.json` は gemini-cli が参照する設定ファイルで、agy は参照しないとのことでした（2026-11-23）。その後 2026-11-25 に、ユーザーが実機で、agy の MCP 設定が `~/.gemini/config/mcp_config.json` であることを確認しました（本ノートの記載のうち、この点は確認済みで、他は未検証のままです）。[[agy-mcp定義]] 側は訂正済みです。
 
 読み込み対象は、CLI 本体の設定、ワークスペース配下、グローバル配下の3系統です。Windows では `~` が `C:\Users\<ユーザー名>` です。
 
