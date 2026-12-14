@@ -8,7 +8,9 @@ tags:
 ---
 
 https://github.com/mermaid-js/mermaid-cli
-
+リポジトリ: `e:\Crepo\github-0_\m\mermaid`
 ## Related
 
 - [[AIコーディングツール・知識グラフ・コードベース分析・リポジトリ管理ツールのリファレンスリスト]]
+
+- [[mermaid.js 新版 diagram-class のレイアウトをインタラクティブに変更する提案]]

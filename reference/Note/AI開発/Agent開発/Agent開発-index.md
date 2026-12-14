@@ -28,6 +28,7 @@ tags:
 - [[graphify ykominami-svn-2 実行結果]] — 同15リポジトリでgraphifyをコード限定実行した結果控え、serenaとの比較 (2026-08-30)
 - [[llm-wiki-plugin]] — `/plugin marketplace update llm-wiki`実行結果、wiki:*スラッシュコマンド一覧と推定トークンコスト (2026-09-16)
 - [[Astryx]] — Meta製の React 19+ / StyleX ベースのデザインシステム。導入・CSS順序・Theme・CLI（`astryx`）の基本的な使い方 (2026-12-02)
+- [[mermaid.js 新版 diagram-class のレイアウトをインタラクティブに変更する提案]] — リポジトリ: `e:\Crepo\github-0_\m\mermaid` mermaid.js 新版の postLayout フックで diagram-class のレイアウトを対話的に変える3段階案（AIの調査、未検証、2026-12-12）
 
 ## Subdirectories
 - [[Agent-Skill-index]] — 自作スキル群の調査・分割・設定・呼び出し方法に関するメモ集
